@@ -1,6 +1,26 @@
 const drinks=[['Espresso','☕'],['Double Espresso','☕'],['Americano','☕'],['Cappuccino','🥛'],['Flat White','☕'],['Caffè Latte','🥛'],['Latte Macchiato','🥛'],['Iced Latte','🧊'],['Iced Americano','🧊'],['Hot Chocolate','🍫'],['Iced Chocolate','🍫']];
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));let name=localStorage.getItem('fungus_name')||'',cart=[],orders=[],settings={open:true,disabled:[]},role='guest',tab='orders',selected=0,milk='Kuhmilch',syrup='Ohne',token='',uid='',member=false,ready=false,busy=false;const cfg=window.FUNGUS_CONFIG||{},base=(cfg.supabaseUrl||'').replace(/\/$/,'');
-function modal(html,locked=false){$('modal').innerHTML='<div class="overlay"><div class="sheet">'+(locked?'':'<button class="light close" onclick="closeModal()">×</button>')+html+'</div></div>'}function closeModal(){$('modal').innerHTML=''}function fail(e){alert(e.message||String(e))}function headers(){return {apikey:cfg.supabaseAnonKey,Authorization:'Bearer '+token,'Content-Type':'application/json'}}async function req(path,opt={}){let r=await fetch(base+path,{...opt,headers:{...headers(),...(opt.headers||{})}});if(!r.ok)throw Error((await r.text()).slice(0,260));return r.status===204?null:r.json()}
+function modal(html,locked=false){$('modal').innerHTML='<div class="overlay"><div class="sheet">'+(locked?'':'<button class="light close" onclick="closeModal()">×</button>')+html+'</div></div>'}function closeModal(){$('modal').innerHTML=''}function fail(e){alert(e.message||String(e))}function headers(){return {apikey:cfg.supabaseAnonKey,Authorization:'Bearer '+token,'Content-Type':'application/json'}}async function req(path, opt = {}) {
+    const r = await fetch(base + path, {
+        ...opt,
+        headers: {
+            ...headers(),
+            ...(opt.headers || {})
+        }
+    });
+
+    const responseText = await r.text();
+
+    if (!r.ok) {
+        throw new Error(responseText || `HTTP Fehler ${r.status}`);
+    }
+
+    if (!responseText.trim()) {
+        return null;
+    }
+
+    return JSON.parse(responseText);
+}
 function session(s){token=s.access_token;uid=s.user.id;localStorage.setItem('fungus_session',JSON.stringify(s))}async function anon(){let s=JSON.parse(localStorage.getItem('fungus_session')||'null');if(s?.refresh_token){let r=await fetch(base+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:cfg.supabaseAnonKey,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:s.refresh_token})});if(r.ok){session(await r.json());return}}let r=await fetch(base+'/auth/v1/signup',{method:'POST',headers:{apikey:cfg.supabaseAnonKey,'Content-Type':'application/json'},body:'{}'});if(!r.ok)throw Error('Supabase Anonymous Sign-ins aktivieren.');session(await r.json())}
 async function checkMember(){member=await req('/rest/v1/rpc/is_club_member',{method:'POST',body:'{}'});if(!member)gate();else{closeModal();await refresh()}}
 function gate(msg=''){modal('<div style="font-size:45px">🍄</div><h2>Welcome to the Club</h2><p class="muted">Brewed for Friends. Einmal den geheimen Club-Code eingeben.</p>'+(msg?'<p class="notice">'+esc(msg)+'</p>':'')+'<label class="field">Club-Code</label><input id="code" type="password" maxlength="128" placeholder="Secret coffee code"><button class="primary" style="width:100%;margin-top:14px" onclick="join()">Enter the Club ☕</button><button class="light" style="width:100%;margin-top:9px" onclick="document.getElementById(\'role\').click()">Barista Login ↗</button>',true)}async function join(){let c=$('code').value.trim();if(c.length<8)return gate('Code muss mindestens 8 Zeichen haben.');try{let ok=await req('/rest/v1/rpc/join_fungus_club',{method:'POST',body:JSON.stringify({p_code:c})});if(!ok)return gate('Falscher Club-Code.');member=true;closeModal();await refresh();if(!name)askName()}catch(e){gate('Verbindung fehlgeschlagen.')}}
