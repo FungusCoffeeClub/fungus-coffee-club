@@ -1,24 +1,18 @@
-FUNGUS COFFEE CLUB - V2 (Online-ready)
-Slogan: Brewed for Friends.
+FUNGUS COFFEE CLUB V3 - MEMBERS ONLY
 
-1. Create a free Supabase project at supabase.com.
-2. In Supabase Auth > Providers enable Anonymous sign-ins.
-3. In Supabase Auth > Users create an admin email/password user.
-4. In supabase-setup.sql replace YOUR_ADMIN_EMAIL with the exact admin email.
-5. Run the SQL in Supabase SQL Editor.
-6. In online-config.js enter Project URL, publishable/anon key, and the same admin email.
-7. Upload ALL files (except SQL and README) to GitHub Pages on an HTTPS site.
-8. Open on iPhone with Safari and choose Add to Home Screen.
+1. Create Supabase project, enable anonymous auth and create admin user.
+2. In supabase-setup.sql replace YOUR_ADMIN_EMAIL and run it once.
+3. In club-code-setup.sql replace REPLACE_WITH_LONG_RANDOM_CLUB_CODE with a long random code (12+ characters) and run it AFTER the first SQL.
+4. In online-config.js enter Supabase project URL, publishable/anon key and admin email.
+5. Upload ONLY these files to GitHub Pages:
+   index.html, icon.png, manifest.webmanifest, sw.js, online.js, online-config.js
+6. Never upload SQL files with your secret club code to public GitHub.
+7. Friends enter their code once per anonymous Supabase account/device.
+8. Barista uses email/password. Club members can only see their own orders.
 
-Online mode: guests get an anonymous Supabase identity; orders and cafe status
-are shared through the database. App refreshes every 5 seconds while visible.
-Admin login uses email and password; RLS restricts management operations.
-No payment features. Free tiers are subject to provider limits.
-
-NOT YET IMPLEMENTED: background push notifications. They need a separate
-server-side Web Push sender, VAPID keys, subscriptions, and opt-in permission.
-This version is not an instant notification system; it polls while open.
-
-Without config, app remains a local demo; no cross-device sync.
+Note: a shared club code can be passed to others and the verification RPC has
+no built-in rate limit. Use a long unpredictable code and Supabase API rate
+limits/abuse monitoring if public traffic is a concern. No push notifications yet.
+Supabase free tier usage limits apply.
 
 Visual in this file was generated with Microsoft Copilot.
