@@ -1,4 +1,4 @@
-window.FUNGUS_ADMIN_EMAIL = 'DEINE_ADMIN_EMAIL';
+window.FUNGUS_ADMIN_EMAIL = 'julianrvr@gmx.de';
 
 window.FUNGUS_CONFIG = {
     supabaseUrl: 'https://rjdkpedahouleuudjzlo.supabase.co',
